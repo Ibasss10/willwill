@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>I MISS U</title>
+<!-- Font: jika offline, otomatis memakai font cadangan -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=Jost:wght@200;300&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+/* ===== Token ===== */
+:root{
+  --ink:#000; --paper:#f2f2f2; --ash:#8a8a8a;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --mono:'Space Mono','Courier New',monospace;
+  --thin:'Jost','Helvetica Neue',Arial,sans-serif;
+  --row:clamp(15px,3.4vw,24px); /* tinggi baris pattern */
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--ink);color:var(--paper);overflow:hidden;
+  font-family:var(--thin);font-weight:300;user-select:none;-webkit-user-select:none}
+
+/* ===== Background pattern "I LOVE YOU" ===== */
+#pattern{position:fixed;inset:0;overflow:hidden;z-index:0}
+.row{height:var(--row);line-height:var(--row);font-family:var(--mono);font-size:calc(var(--row)*.72);
+  letter-spacing:.18em;white-space:nowrap;width:max-content;color:#fff;opacity:.13;
+  animation:slide 90s linear infinite;will-change:transform}
+.row:nth-child(even){animation-direction:reverse;opacity:.07;animation-duration:120s}
+.row:nth-child(3n){opacity:.2;animation-duration:150s}
+@keyframes slide{to{transform:translateX(-50%)}}       /* isi baris diduplikasi => loop mulus */
+.row.glitch{animation:slide 90s linear infinite,rowglitch .25s steps(2) 1;color:#fff;opacity:.55;text-shadow:2px 0 #ff2d55,-2px 0 #00e5ff}
+@keyframes rowglitch{0%{margin-left:-8px}50%{margin-left:10px}100%{margin-left:0}}
+
+/* ===== Overlay: grain, scanline, vignette ===== */
+.fx{position:fixed;inset:0;pointer-events:none}
+#grain{z-index:50;opacity:.16;mix-blend-mode:screen;inset:-50%;width:200%;height:200%;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain .9s steps(6) infinite}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(4%,-6%)}60%{transform:translate(-3%,5%)}80%{transform:translate(6%,2%)}100%{transform:translate(0,0)}}
+#vignette{z-index:40;background:radial-gradient(ellipse at center,rgba(0,0,0,.15) 20%,rgba(0,0,0,.85) 100%)}
+#scan{z-index:45;opacity:.5;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+
+/* ===== Intro ===== */
+#intro{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.1rem;
+  cursor:pointer;transition:opacity 1.4s ease,transform 1.4s ease,filter 1.4s ease}
+#intro.gone{opacity:0;transform:scale(1.6);filter:blur(12px);pointer-events:none}
+#intro .t{font-family:var(--mono);font-size:clamp(13px,3.6vw,16px);letter-spacing:.4em;animation:blink 2.2s ease-in-out infinite}
+#intro .s{font-family:var(--serif);font-style:italic;font-size:clamp(15px,4vw,18px);color:var(--ash)}
+@keyframes blink{50%{opacity:.25}}
+
+/* ===== Scene utama ===== */
+#scene{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:clamp(12px,2.4vh,22px);padding:max(56px,env(safe-area-inset-top)) 16px max(64px,env(safe-area-inset-bottom));
+  opacity:0;transition:opacity 2s ease .5s}
+#scene.on{opacity:1}
+
+/* Judul glitch */
+.title{font-family:var(--mono);font-size:clamp(11px,3vw,14px);letter-spacing:.5em;padding-left:.5em;position:relative;color:#fff;text-shadow:0 0 12px rgba(255,255,255,.35)}
+.title::before,.title::after{content:attr(data-t);position:absolute;inset:0;padding-left:.5em;opacity:0}
+.title::before{color:#ff2d55}.title::after{color:#00e5ff}
+.title.glitch::before{opacity:.8;transform:translate(-2px,0);clip-path:inset(0 0 55% 0)}
+.title.glitch::after{opacity:.8;transform:translate(2px,0);clip-path:inset(50% 0 0 0)}
+
+/* Foto: wrapper melayang, gambar zoom perlahan */
+#frame{position:relative;width:min(80vw,calc(56vh*.8),430px);aspect-ratio:4/5;cursor:pointer;
+  animation:float 7s ease-in-out infinite;filter:drop-shadow(0 0 30px rgba(255,255,255,.12))}
+@keyframes float{50%{transform:translateY(-9px)}}
+#photoBox{position:absolute;inset:0;overflow:hidden;border-radius:2px;outline:1px solid rgba(255,255,255,.14);outline-offset:6px;
+  opacity:0;transform:scale(.9);transition:opacity 2.4s ease 1s,transform 2.8s cubic-bezier(.2,.7,.2,1) 1s}
+#scene.on #photoBox{opacity:1;transform:scale(1)}
+#photo[hidden],#video[hidden]{display:none}
+#photo,#video{width:100%;height:100%;object-fit:cover;display:block;
+  filter:grayscale(1) contrast(1.12) brightness(.82) sepia(.18) blur(.7px);
+  animation:zoom 22s ease-in-out infinite alternate}
+@keyframes zoom{from{transform:scale(1.02)}to{transform:scale(1.14)}}
+#photoBox::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.3) 0 1px,transparent 1px 3px),
+  radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.65) 100%)}  /* scanline VHS + vignette */
+#photoBox::after{content:"";position:absolute;left:0;right:0;height:22%;z-index:3;pointer-events:none;top:-25%;
+  background:linear-gradient(transparent,rgba(255,255,255,.07),transparent);animation:vhs 6s linear infinite}
+@keyframes vhs{to{top:110%}}
+#rec{position:absolute;top:10px;left:12px;z-index:4;font-family:var(--mono);font-size:10px;letter-spacing:.2em;color:#fff;opacity:.75}
+#rec i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#ff2d55;margin-right:6px;animation:blink 1.6s infinite}
+
+/* Pesan rahasia */
+#msg{position:absolute;inset:0;z-index:5;display:flex;align-items:flex-end;justify-content:center;text-align:center;
+  padding:22px 18px;background:linear-gradient(transparent 35%,rgba(0,0,0,.88));
+  font-family:var(--serif);font-style:italic;font-size:clamp(17px,4.6vw,22px);line-height:1.45;color:#fff;
+  opacity:0;transition:opacity 1s ease;pointer-events:none}
+#msg.show{opacity:1}
+
+/* Caption */
+.cap{text-align:center;min-height:3.2em}
+#sub{font-family:var(--serif);font-style:italic;font-weight:300;font-size:clamp(18px,5vw,26px);transition:opacity 1.2s ease;text-shadow:0 0 14px rgba(255,255,255,.3)}
+#mini{margin-top:.4em;font-family:var(--thin);font-weight:200;font-size:11px;letter-spacing:.35em;color:var(--ash)}
+
+/* Tombol */
+.btn{position:fixed;z-index:60;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);color:#fff;
+  font-family:var(--mono);font-size:11px;letter-spacing:.15em;cursor:pointer;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  transition:background .3s,border-color .3s;opacity:0;pointer-events:none}
+.btn:hover,.btn:focus-visible{background:rgba(255,255,255,.14);border-color:#fff;outline:none}
+body.open .btn{opacity:1;pointer-events:auto;transition:opacity 2s ease 2s,background .3s}
+#music{top:max(14px,env(safe-area-inset-top));right:14px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+#music svg{width:16px;height:16px;fill:#fff}
+#change{bottom:max(16px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:9px 16px;border-radius:30px;white-space:nowrap}
+#file{display:none}
+
+/* Hati */
+.heart{position:fixed;z-index:70;pointer-events:none;color:#fff;text-shadow:0 0 10px rgba(255,255,255,.8);animation:rise var(--d,2.4s) ease-out forwards;will-change:transform,opacity}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,0) scale(.4)}15%{opacity:.95}100%{opacity:0;transform:translate(calc(-50% + var(--x,0px)),-120px) scale(1.2)}}
+.heart.bg{animation-duration:7s;--x:20px;color:#ddd}
+
+@media (prefers-reduced-motion:reduce){
+  .row,#grain,#frame,#photo,#photoBox::after{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div id="pattern" aria-hidden="true"></div>
+<div id="vignette" class="fx"></div>
+<div id="scan" class="fx"></div>
+<div id="grain" class="fx"></div>
+
+<!-- Halaman pembuka -->
+<div id="intro" role="button" tabindex="0" aria-label="Buka">
+  <div class="t">CLICK TO OPEN</div>
+  <div class="s">something for you</div>
+</div>
+
+<!-- Tampilan utama -->
+<main id="scene">
+  <div class="title" data-t="I LOVE YOU">I LOVE YOU</div>
+
+  <div id="frame" title="Tekan fotonya">
+    <div id="photoBox">
+      <!-- GANTI FOTO: ubah nilai PHOTO_URL di bagian script, atau pakai tombol "change photo" -->
+      <img id="photo" alt="Foto kita" draggable="false">
+      <!-- Video (muted + playsinline agar bisa autoplay di HP). Muncul jika VIDEO_URL diisi / memilih video -->
+      <video id="she.mp4" muted loop playsinline webkit-playsinline preload="auto" hidden></video>
+      <div id="rec"><i></i>REC · 00:00</div>
+      <div id="msg"></div>
+    </div>
+  </div>
+
+  <div class="cap">
+    <div id="sub">you are my favorite memory</div>
+    <div id="mini">for someone special</div>
+  </div>
+</main>
+
+<button class="btn" id="music" aria-label="Putar musik"></button>
+<button class="btn" id="change">change photo / video</button>
+<input type="file" id="file" accept="image/,video/">
+
+<script>
+(function(){
+"use strict";
+
+/* ================= PENGATURAN ================= */
+// Ganti dengan foto sendiri: "foto.jpg" (satu folder dengan index.html) atau URL gambar.
+// Kosongkan ("") untuk memakai ilustrasi bawaan.
+var PHOTO_URL = "";
+// Untuk VIDEO di tengah: isi dengan "video.mp4" (satu folder dengan index.html). Jika diisi, video dipakai menggantikan foto.
+// Saran: MP4 (H.264), pendek (5-30 detik), di bawah ~10 MB agar ringan di HP.
+var VIDEO_URL = "";
+// Opsional: file musik sendiri, misal "lagu.mp3". Kosong = ambient pad bawaan (tanpa file).
+var MUSIC_URL = "";
+// Pesan rahasia yang muncul saat foto ditekan (bergantian)
+var MESSAGES = [
+  "of all the places in the world,<br>my favorite is next to you.",
+  "i would choose you<br>in every version of my life.",
+  "you are the quiet<br>my heart has been looking for.",
+  "i love you,<br>more than these words can hold."
+];
+var SUBS = ["you are my favorite memory","still choosing you","every day, a little more","stay with me"];
+
+var $ = function(id){return document.getElementById(id)};
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ================= Foto ================= */
+function placeholder(){
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 500'>"+
+  "<defs><radialGradient id='g' cx='50%' cy='35%' r='80%'><stop offset='0' stop-color='#d8d8d8'/><stop offset='1' stop-color='#262626'/></radialGradient></defs>"+
+  "<rect width='400' height='500' fill='url(#g)'/>"+
+  "<g fill='#1b1b1b'><circle cx='155' cy='215' r='52'/><path d='M55 500c0-110 40-190 100-190s100 80 100 190z'/>"+
+  "<circle cx='255' cy='235' r='48' fill='#101010'/><path d='M165 500c0-100 36-175 90-175s90 75 90 175z' fill='#101010'/></g>"+
+  "<path d='M200 150c-14-22-48-8-38 18 8 20 38 36 38 36s30-16 38-36c10-26-24-40-38-18z' fill='#fff' opacity='.85'/></svg>";
+  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+}
+var photo = $("photo"), video = $("video"), blobUrl = null;
+
+function showImage(src){
+  video.pause(); video.hidden = true;
+  photo.hidden = false; photo.src = src;
+}
+function showVideo(src){
+  photo.hidden = true; video.hidden = false;
+  video.src = src; video.muted = true;
+  var p = video.play(); if(p && p.catch) p.catch(function(){});  // jika diblokir, diputar lagi saat "Click to open"
+}
+photo.onerror = function(){ photo.onerror = null; photo.src = placeholder(); };
+video.onerror = function(){ if(video.src) showImage(PHOTO_URL || placeholder()); };
+
+// Tampilan awal: video jika VIDEO_URL diisi, selain itu foto
+if(VIDEO_URL) showVideo(VIDEO_URL); else showImage(PHOTO_URL || placeholder());
+
+$("change").onclick = function(e){ e.stopPropagation(); $("file").click(); };
+$("file").onchange = function(){
+  var f = this.files && this.files[0];
+  if(!f) return;
+  if(blobUrl){ URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  if(f.type.indexOf("video") === 0){              // video dipakai langsung dari perangkat, tidak diunggah
+    blobUrl = URL.createObjectURL(f);
+    showVideo(blobUrl);
+  } else {
+    var r = new FileReader();
+    r.onload = function(){ showImage(r.result); };
+    r.readAsDataURL(f);
+  }
+};
+
+/* ================= Pattern teks ================= */
+var pattern = $("pattern");
+function buildPattern(){
+  var h = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--row")) || 20;
+  var rowH = parseFloat(getComputedStyle(document.body).fontSize) && (function(){
+    var t = document.createElement("div"); t.className="row"; t.style.animation="none"; pattern.appendChild(t);
+    var v = t.getBoundingClientRect().height; pattern.removeChild(t); return v; })() || h;
+  var n = Math.ceil(window.innerHeight / rowH) + 1;
+  var unit = "I LOVE YOU\u00A0\u00A0", half = "";
+  for(var i=0;i<45;i++) half += unit;               // satu "setengah" cukup lebar untuk layar besar
+  var html = "";
+  for(var j=0;j<n;j++){
+    // geser awal tiap baris agar pola tidak lurus kaku
+    var off = -((j*13)%40) * 4;
+    html += "<div class='row' style='animation-delay:"+(off)+"s'>"+half+half+"</div>";
+  }
+  pattern.innerHTML = html;
+}
+buildPattern();
+var rt; window.addEventListener("resize", function(){ clearTimeout(rt); rt = setTimeout(buildPattern, 250); });
+
+/* ================= Glitch sesekali ================= */
+var title = document.querySelector(".title");
+setInterval(function(){
+  if(reduce || document.hidden) return;
+  var rows = pattern.children; if(!rows.length) return;
+  var r = rows[Math.floor(Math.random()*rows.length)];
+  r.classList.add("glitch"); title.classList.add("glitch");
+  setTimeout(function(){ r.classList.remove("glitch"); title.classList.remove("glitch"); }, 260);
+}, 4200);
+
+/* ================= Hati ================= */
+function heart(x, y, bg){
+  var h = document.createElement("div");
+  h.className = "heart" + (bg ? " bg" : "");
+  h.textContent = "\u2661";
+  h.style.left = x + "px"; h.style.top = y + "px";
+  h.style.fontSize = (bg ? 10 + Math.random()*12 : 14 + Math.random()*14) + "px";
+  h.style.setProperty("--x", (Math.random()*60-30) + "px");
+  h.style.setProperty("--d", (bg ? 6+Math.random()*3 : 1.8+Math.random()*1.2) + "s");
+  document.body.appendChild(h);
+  setTimeout(function(){ if(h.parentNode) h.parentNode.removeChild(h); }, 9500);
+}
+// hati kecil saat layar disentuh/klik
+document.addEventListener("pointerdown", function(e){
+  if(!document.body.classList.contains("open")) return;
+  heart(e.clientX, e.clientY);
+  if(Math.random() > .5) heart(e.clientX + 10, e.clientY - 6);
+});
+// hati melayang pelan sesekali (maks 1 tiap ~3 detik)
+setInterval(function(){
+  if(!document.body.classList.contains("open") || document.hidden) return;
+  heart(Math.random()*window.innerWidth, window.innerHeight + 10, true);
+}, 3000);
+
+/* ================= Buka halaman ================= */
+var intro = $("intro"), scene = $("scene");
+function openSite(){
+  if(document.body.classList.contains("open")) return;
+  document.body.classList.add("open");
+  intro.classList.add("gone");
+  scene.classList.add("on");
+  if(!video.hidden){ var vp = video.play(); if(vp && vp.catch) vp.catch(function(){}); }
+  setTimeout(function(){ intro.style.display = "none"; }, 1500);
+}
+intro.addEventListener("click", openSite);
+intro.addEventListener("keydown", function(e){ if(e.key==="Enter"||e.key===" ") openSite(); });
+
+/* ================= Pesan rahasia ================= */
+var msgEl = $("msg"), mi = 0, hideT;
+$("frame").addEventListener("click", function(){
+  msgEl.innerHTML = MESSAGES[mi++ % MESSAGES.length];
+  msgEl.classList.add("show");
+  clearTimeout(hideT);
+  hideT = setTimeout(function(){ msgEl.classList.remove("show"); }, 4800);
+});
+
+/* ================= Teks caption bergantian ================= */
+var si = 0, sub = $("sub");
+setInterval(function(){
+  if(!document.body.classList.contains("open") || document.hidden) return;
+  sub.style.opacity = 0;
+  setTimeout(function(){ si = (si+1) % SUBS.length; sub.textContent = SUBS[si]; sub.style.opacity = 1; }, 1200);
+}, 7000);
+
+/* ================= Timer "REC" ala kamera lama ================= */
+var rec = $("rec"), sec = 0;
+setInterval(function(){
+  sec++;
+  var m = ("0"+Math.floor(sec/60)%100).slice(-2), s = ("0"+sec%60).slice(-2);
+  rec.lastChild.nodeValue = "REC \u00B7 " + m + ":" + s;
+}, 1000);
+
+/* ================= Musik (baru mulai setelah user menekan tombol) ================= */
+var btn = $("music"), playing = false, ctx, master, chordT, audioEl;
+var ICON_PLAY  = "<svg viewBox='0 0 24 24'><path d='M7 4.5v15l13-7.5z'/></svg>";
+var ICON_PAUSE = "<svg viewBox='0 0 24 24'><path d='M6 4h4v16H6zM14 4h4v16h-4z'/></svg>";
+btn.innerHTML = ICON_PLAY;
+
+// Progresi akor lembut (Am - F - C - G) untuk ambient pad
+var CHORDS = [[220,261.6,329.6],[174.6,220,261.6],[261.6,329.6,392],[196,246.9,293.7]], ci = 0;
+function chord(){
+  var t = ctx.currentTime, notes = CHORDS[ci++ % CHORDS.length];
+  notes.forEach(function(f, i){
+    var o = ctx.createOscillator(), g = ctx.createGain(), lp = ctx.createBiquadFilter();
+    o.type = i === 0 ? "triangle" : "sine"; o.frequency.value = f; o.detune.value = (Math.random()*12-6);
+    lp.type = "lowpass"; lp.frequency.value = 900;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.22, t+1.8); g.gain.linearRampToValueAtTime(0, t+6.5);
+    o.connect(lp); lp.connect(g); g.connect(master);
+    o.start(t); o.stop(t+7);
+  });
+}
+function startAudio(){
+  if(MUSIC_URL){
+    if(!audioEl){ audioEl = new Audio(MUSIC_URL); audioEl.loop = true; audioEl.volume = .6; }
+    return audioEl.play();
+  }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if(!AC) return;
+  if(!ctx){ ctx = new AC(); master = ctx.createGain(); master.gain.value = .5; master.connect(ctx.destination); }
+  if(ctx.resume) ctx.resume();
+  chord(); chordT = setInterval(chord, 4500);
+}
+function stopAudio(){
+  if(audioEl) audioEl.pause();
+  clearInterval(chordT);
+  if(ctx && ctx.suspend) setTimeout(function(){ if(!playing) ctx.suspend(); }, 1200);
+}
+btn.addEventListener("click", function(e){
+  e.stopPropagation();
+  playing = !playing;
+  if(playing){ try{ startAudio(); }catch(err){} } else { stopAudio(); }
+  btn.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+  btn.setAttribute("aria-label", playing ? "Jeda musik" : "Putar musik");
+});
+
+})();
+</script>
+</body>
+</html>
